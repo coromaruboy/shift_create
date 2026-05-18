@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import type { User } from '../types/user';
-import UserForm from './UserForm';
 import { userRepository } from '../data/userRepository';
 import UserList from './UserList';
+import { useNavigate } from 'react-router-dom';
 
 const UserMenu = () => {
     const [users, setUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const load = async () => {
@@ -23,29 +24,35 @@ const UserMenu = () => {
         load();
     }, []);
 
-    const handleAdd = async (userFormValue: Omit<User, 'id'>) => {
-        const newUser = {
-            id: crypto.randomUUID(),
-            ...userFormValue,
-        };
-        try {
-            await userRepository.add(newUser);
-            setUsers((prev) => [...prev, newUser]);
-        } catch {
-            setError('登録に失敗しました');
-        }
-    };
-
     // const handleDelete = async (id: string) => {
     //     await userRepository.remove(id);
     //     setUsers((prev) => prev.filter((u) => u.id !== id));
     // };
 
     return (
-        <div>
-            {loading && <p>読み込み中・・・</p>}
-            {error && <p>{error}</p>}
-            <UserForm onAdd={handleAdd} />
+        <div className="max-w-3xl mx-auto p-6 space-y-4">
+            <div className="flex justify-between items-center">
+                <h1 className="text-2xl font-bold">従業員一覧</h1>
+                <button
+                    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                    onClick={() => navigate('/users/new')}
+                >
+                    新規登録
+                </button>
+            </div>
+            {loading && <p className="text-gray-500">読み込み中・・・</p>}
+            {error && <p className="text-red-600">{error}</p>}
+            <div
+                className="
+                    grid grid-cols-[1fr_120px_2fr] gap-3 px-4 py-2
+                    bg-gray-50 text-sm font-medium text-gray-600
+                    border-b border-gray-200
+                "
+            >
+                <span>氏名</span>
+                <span>生年月日</span>
+                <span>住所</span>
+            </div>
             <UserList users={users} />
         </div>
     );

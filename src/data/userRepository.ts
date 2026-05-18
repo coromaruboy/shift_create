@@ -14,4 +14,8 @@ export const userRepository = {
     async remove(id: string): Promise<void> {
         await axios.delete(`${BASE}/${id}`);
     },
+    async getById(id: string): Promise<User> {
+        const res = await axios.get<User>(`${BASE}/${id}`);
+        return res.data;
+    },
 };
