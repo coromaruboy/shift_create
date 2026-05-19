@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
 import type { User } from '../types/user';
-import { userRepository } from '../data/userRepository';
-import ReturnPage from './ReturnPage';
 
-const UserForm = () => {
-    const [firstName, setFirstName] = useState<string>('');
-    const [lastName, setLastName] = useState<string>('');
-    const [postcode, setPostcode] = useState<string>('');
-    const [prefecture, setPrefecture] = useState<string>('');
-    const [municipalities, setMunicipalities] = useState<string>('');
-    const [address, setAddress] = useState<string>('');
-    const [birthday, setBirthday] = useState<string>('2000-01-01');
+type UserFormProps = {
+    initialUser?: User;
+    onSubmit: (values: Omit<User, 'id'>) => Promise<void>;
+    submitLabel: string;
+};
+
+const UserForm = ({ initialUser, onSubmit, submitLabel }: UserFormProps) => {
+    const [firstName, setFirstName] = useState<string>(initialUser?.firstName ?? '');
+    const [lastName, setLastName] = useState<string>(initialUser?.lastName ?? '');
+    const [postcode, setPostcode] = useState<string>(initialUser?.postcode ?? '');
+    const [prefecture, setPrefecture] = useState<string>(initialUser?.prefecture ?? '');
+    const [municipalities, setMunicipalities] = useState<string>(initialUser?.municipalities ?? '');
+    const [address, setAddress] = useState<string>(initialUser?.address ?? '');
+    const [birthday, setBirthday] = useState<string>(initialUser?.birthday ?? '2000-01-01');
     const [error, setError] = useState<string | null>(null);
-    const navigate = useNavigate();
 
     const fetchAddress = async (postcode: string): Promise<void> => {
         const cleanZipcode = postcode.replace('-', '');
@@ -47,10 +49,10 @@ const UserForm = () => {
             address === '' ||
             birthday === ''
         ) {
+            setError('全ての項目を入力してください');
             return;
         }
-        const user: User = {
-            id: crypto.randomUUID(),
+        const user: Omit<User, 'id'> = {
             firstName: firstName,
             lastName: lastName,
             postcode: postcode,
@@ -60,8 +62,7 @@ const UserForm = () => {
             birthday: birthday,
         };
         try {
-            await userRepository.add(user);
-            navigate('/');
+            await onSubmit(user);
         } catch {
             setError('登録に失敗しました');
         }
@@ -69,7 +70,6 @@ const UserForm = () => {
 
     return (
         <div className="max-w-md mx-auto p-6 space-y-4">
-            <ReturnPage url="/" pageName="一覧" />
             <div>
                 {error && <div className="bg-red-50 text-red-700 p-3 rounded">{error}</div>}
                 <div className="grid grid-cols-2 gap-3">
@@ -169,7 +169,7 @@ const UserForm = () => {
                     type="button"
                     onClick={() => handleSubmit()}
                 >
-                    登録
+                    {submitLabel}
                 </button>
             </div>
         </div>

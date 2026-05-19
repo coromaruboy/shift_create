@@ -18,4 +18,7 @@ export const userRepository = {
         const res = await axios.get<User>(`${BASE}/${id}`);
         return res.data;
     },
+    async update(user: User): Promise<void> {
+        await axios.put(`${BASE}/${user.id}`, user);
+    },
 };

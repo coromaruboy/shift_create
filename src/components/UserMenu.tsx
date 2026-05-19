@@ -44,7 +44,7 @@ const UserMenu = () => {
             {error && <p className="text-red-600">{error}</p>}
             <div
                 className="
-                    grid grid-cols-[1fr_120px_2fr] gap-3 px-4 py-2
+                    grid grid-cols-[0.7fr_120px_2.3fr] gap-3 px-4 py-2
                     bg-gray-50 text-sm font-medium text-gray-600
                     border-b border-gray-200
                 "
